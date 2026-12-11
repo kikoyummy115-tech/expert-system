@@ -1,0 +1,103 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="max-w-6xl mx-auto p-6">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-3xl font-bold">Knowledge Management</h1>
+
+      <p class="text-gray-500">Manage expert knowledge and publications.</p>
+    </div>
+
+    <a href="{{ url_for('expert.knowledge_create') }}" class="btn btn-primary">
+      + Create Knowledge
+    </a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table w-full">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for article in knowledge %}
+
+        <tr>
+          <td>{{ article.title }}</td>
+
+          <td>{{ article.category.name }}</td>
+
+          <td>
+            {% if article.is_published %}
+            <span class="badge badge-success"> Published </span>
+            {% else %}
+            <span class="badge"> Draft </span>
+            {% endif %}
+          </td>
+
+          <td class="flex gap-2">
+            <a
+              href="{{ url_for(
+                                'expert.knowledge_edit',
+                                knowledge_id=article.id
+                            ) }}"
+              class="btn btn-sm btn-outline"
+            >
+              Edit
+            </a>
+
+            <form
+              method="POST"
+              action="{{ url_for(
+                                'expert.knowledge_delete',
+                                knowledge_id=article.id
+                            ) }}"
+              onsubmit="return confirm('Delete this article?');"
+            >
+              <button class="btn btn-sm btn-error">Delete</button>
+            </form>
+
+            <form
+              method="POST"
+              action="{{ url_for(
+                                'expert.knowledge_publish',
+                                knowledge_id=article.id
+                            ) }}"
+              onsubmit="return confirm('Publish this Article?');"
+            >
+              <button class="btn btn-sm btn-success">Publish</button>
+            </form>
+
+            <form
+              method="POST"
+              action="{{ url_for(
+                                'expert.knowledge_publish',
+                                knowledge_id=article.id
+                            ) }}"
+              onsubmit="return confirm('Unpublish this Article?');"
+            >
+              <button class="btn btn-sm btn-warning">Unpublish</button>
+            </form>
+          </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+          <td colspan="4">
+            No knowledge articles yet. Create your first article.
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

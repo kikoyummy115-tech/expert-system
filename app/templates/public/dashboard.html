@@ -1,0 +1,56 @@
+{% extends "base.html" %} {% block title %}Expert Dashboard{% endblock %} {%
+block content %}
+
+<div class="mb-8">
+  <h1 class="text-3xl font-bold">Expert Dashboard</h1>
+
+  <p class="text-base-content/70">Manage and publish expert knowledge.</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+  <div class="stat bg-base-100 shadow-sm rounded-xl">
+    <div class="stat-title">Total Articles</div>
+
+    <div class="stat-value">{{ total_articles }}</div>
+  </div>
+
+  <div class="stat bg-base-100 shadow-sm rounded-xl">
+    <div class="stat-title">Published</div>
+
+    <div class="stat-value text-success">{{ published_articles }}</div>
+  </div>
+
+  <div class="stat bg-base-100 shadow-sm rounded-xl">
+    <div class="stat-title">Drafts</div>
+
+    <div class="stat-value text-warning">{{ draft_articles }}</div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="grid md:grid-cols-2 gap-5">
+  <a
+    href="{{ url_for('expert.knowledge_list') }}"
+    class="card bg-base-100 shadow-sm hover:shadow-lg"
+  >
+    <div class="card-body">
+      <h2 class="card-title">Manage Knowledge</h2>
+
+      <p>Edit, publish, and delete articles.</p>
+    </div>
+  </a>
+
+  <a
+    href="{{ url_for('expert.knowledge_create') }}"
+    class="card bg-base-100 shadow-sm hover:shadow-lg"
+  >
+    <div class="card-body">
+      <h2 class="card-title">Create Knowledge</h2>
+
+      <p>Add new information to the knowledge base.</p>
+    </div>
+  </a>
+</div>
+
+{% endblock %}

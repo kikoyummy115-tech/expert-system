@@ -1,0 +1,38 @@
+{% extends "base.html" %} {% block title %}Expert Consultation{% endblock %} {%
+block content %}
+
+<div class="max-w-4xl mx-auto">
+  <div class="text-center mb-10">
+    <h1 class="text-3xl font-bold">Ask an Expert</h1>
+
+    <p class="text-base-content/70 mt-2">
+      Choose a topic to receive expert guidance.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-5">
+    {% for key, topic in topics.items() %}
+
+    <a
+      href="{{ url_for(
+            'consultation.start',
+            topic_name=key
+        ) }}"
+      class="card bg-base-100 shadow-sm hover:shadow-lg transition"
+    >
+      <div class="card-body">
+        <h2 class="card-title">{{ topic.title }}</h2>
+
+        <p class="text-base-content/70">{{ topic.description }}</p>
+
+        <div class="card-actions justify-end">
+          <span class="btn btn-primary btn-sm"> Start Consultation </span>
+        </div>
+      </div>
+    </a>
+
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

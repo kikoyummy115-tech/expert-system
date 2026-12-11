@@ -1,0 +1,185 @@
+{% extends "base.html" %} {% block title %}{{ topic.title }}{% endblock %} {%
+block content %}
+
+<div class="max-w-2xl mx-auto">
+  <div class="mb-8">
+    <a href="{{ url_for('consultation.index') }}" class="text-primary">
+      ← Back to topics
+    </a>
+
+    <h1 class="text-3xl font-bold mt-4">{{ topic.title }}</h1>
+
+    <p class="text-base-content/70 mt-2">{{ topic.description }}</p>
+  </div>
+
+  <form id="consultationForm" class="card bg-base-100 shadow-sm">
+    <div class="card-body space-y-5">
+      <div>
+        <label class="label font-semibold"> Describe your problem </label>
+
+        <textarea
+          id="question"
+          class="textarea textarea-bordered w-full"
+          rows="3"
+          placeholder="Explain your situation..."
+          required
+        ></textarea>
+      </div>
+
+      {% for field in topic.questions %}
+
+      <div>
+        <label class="label font-semibold"> {{ field.label }} </label>
+
+        {% if field.type == "number" %}
+
+        <input
+          type="number"
+          name="{{ field.name }}"
+          min="0"
+          step="any"
+          required
+          class="input input-bordered w-full"
+        />
+
+        {% elif field.type == "select" %}
+
+        <select
+          name="{{ field.name }}"
+          required
+          class="select select-bordered w-full"
+        >
+          <option value="">Select an option</option>
+
+          {% for option in field.options %}
+
+          <option value="{{ option }}">{{ option|capitalize }}</option>
+
+          {% endfor %}
+        </select>
+
+        {% endif %}
+      </div>
+
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary w-full" id="submitButton">
+        Get Expert Recommendation
+      </button>
+    </div>
+  </form>
+
+  <!-- Results -->
+  <div id="results" class="mt-8 space-y-4"></div>
+</div>
+
+<script>
+
+  const form = document.getElementById("consultationForm");
+
+  form.addEventListener("submit", async function(event) {
+
+      event.preventDefault();
+
+      const button = document.getElementById("submitButton");
+      const results = document.getElementById("results");
+
+      button.disabled = true;
+      button.textContent = "Analyzing...";
+      results.innerHTML = "";
+
+      const formData = new FormData(form);
+
+      const facts = {};
+
+      {% for field in topic.questions %}
+
+      facts["{{ field.name }}"] =
+          formData.get("{{ field.name }}");
+
+      {% endfor %}
+
+      const payload = {
+          topic: "{{ topic_name }}",
+          question: document.getElementById("question").value,
+          facts: facts
+      };
+
+      try {
+
+          const response = await fetch(
+              "{{ url_for('consultation.submit') }}",
+              {
+                  method: "POST",
+                  headers: {
+                      "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify(payload)
+              }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+              throw new Error(data.error || "Request failed");
+          }
+
+          if (data.recommendations.length === 0) {
+
+              results.innerHTML = `
+                  <div class="alert alert-warning">
+                      No matching expert rules were found.
+                      Please review your information.
+                  </div>
+              `;
+
+          } else {
+
+              data.recommendations.forEach(item => {
+
+                  const card = document.createElement("div");
+
+                  card.className =
+                      "card bg-base-100 shadow-sm";
+
+                  const body = document.createElement("div");
+                  body.className = "card-body";
+
+                  const heading = document.createElement("h2");
+                  heading.className = "card-title";
+                  heading.textContent = item.conclusion;
+
+                  const explanation = document.createElement("p");
+                  explanation.textContent = item.explanation;
+
+                  const rule = document.createElement("p");
+                  rule.className = "text-sm text-base-content/60";
+                  rule.textContent = "Matched rule: " + item.rule_name;
+
+                  body.append(heading, explanation, rule);
+                  card.append(body);
+                  results.append(card);
+
+              });
+
+          }
+
+      } catch (error) {
+
+          results.innerHTML = `
+              <div class="alert alert-error">
+                  ${error.message}
+              </div>
+          `;
+
+      } finally {
+
+          button.disabled = false;
+          button.textContent = "Get Expert Recommendation";
+
+      }
+
+  });
+</script>
+
+{% endblock %}

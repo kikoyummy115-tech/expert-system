@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}Expert Knowledge Hub{% endblock %}</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@5"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body class="bg-base-200 min-h-screen">
+    <!-- Navbar -->
+    <div class="navbar bg-base-100 shadow-sm px-6">
+      <div class="flex-1">
+        <a href="{{ url_for('public.home') }}" class="text-xl font-bold">
+          Knowledge Hub
+        </a>
+      </div>
+
+      <div class="flex gap-3">
+        <a href="{{ url_for('public.knowledge_list') }}" class="btn btn-ghost">
+          Knowledge
+        </a>
+
+        <a
+          href="{{ url_for('expert.knowledge_list') }}"
+          class="btn btn-primary"
+        >
+          Expert Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="max-w-7xl mx-auto px-6 mt-4">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %}
+
+      <div
+        class="alert mb-3 {% if category == 'success' %} alert-success {% else %} alert-error {% endif %}"
+      >
+        <span>{{ message }}</span>
+      </div>
+
+      {% endfor %} {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-6">
+      {% block content %} {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-6 bg-base-100 mt-12">
+      <p>Expert Knowledge Management System</p>
+    </footer>
+  </body>
+</html>
